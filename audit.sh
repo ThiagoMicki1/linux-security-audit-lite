@@ -29,6 +29,52 @@ command_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
+get_current_user() {
+  if command_exists whoami; then
+    whoami
+  elif [[ -n "${USER:-}" ]]; then
+    echo "$USER"
+  else
+    echo "Unknown - whoami command not available"
+  fi
+}
+
+get_hostname() {
+  if command_exists hostname; then
+    hostname
+  else
+    echo "Unknown - hostname command not available"
+  fi
+}
+
+get_kernel_version() {
+  if command_exists uname; then
+    uname -r
+  else
+    echo "Unknown - uname command not available"
+  fi
+}
+
+get_environment_name() {
+  if command_exists uname; then
+    uname -s
+  else
+    echo "Unknown - uname command not available"
+  fi
+}
+
+is_linux_environment() {
+  [[ "$(get_environment_name)" == "Linux" ]]
+}
+
+get_uptime() {
+  if command_exists uptime; then
+    uptime -p 2>/dev/null || uptime
+  else
+    echo "Unknown - uptime command not available"
+  fi
+}
+
 print_banner() {
   echo "============================================================"
   echo " Linux Security Audit Lite"
@@ -98,19 +144,32 @@ get_os_name() {
 check_system_information() {
   print_section "System Information"
 
-  print_field "Current user" "$(whoami)"
-  print_field "Hostname" "$(hostname)"
+  print_field "Current user" "$(get_current_user)"
+  print_field "Hostname" "$(get_hostname)"
   print_field "OS version" "$(get_os_name)"
-  print_field "Kernel version" "$(uname -r)"
-  print_field "Uptime" "$(uptime -p)"
+  print_field "Environment" "$(get_environment_name)"
+  print_field "Kernel version" "$(get_kernel_version)"
+  print_field "Uptime" "$(get_uptime)"
 
   print_result "INFO" "System context collected for this audit report."
+
+  if ! is_linux_environment; then
+    print_result "WARN" "This does not appear to be a Linux runtime."
+    print_recommendation "Use WSL, Ubuntu, Debian, Kali, or another Linux environment for accurate audit results."
+  fi
 }
 
 check_logged_in_users() {
   print_section "Logged-In Users"
 
   local logged_in_users
+
+  if ! command_exists who; then
+    print_result "INFO" "The who command is not available."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment for login-session checks."
+    return
+  fi
+
   logged_in_users=$(who)
 
   if [[ -z "$logged_in_users" ]]; then
@@ -128,6 +187,18 @@ check_sudo_users() {
 
   local admin_group=""
   local admin_members=""
+
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping sudo group checks outside a Linux runtime."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment for sudo group checks."
+    return
+  fi
+
+  if ! command_exists getent; then
+    print_result "INFO" "The getent command is not available."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment for sudo group checks."
+    return
+  fi
 
   if getent group sudo >/dev/null; then
     admin_group="sudo"
@@ -160,6 +231,18 @@ check_file_permissions() {
   local listing
   local group_write
   local other_write
+
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping Linux file permission checks outside a Linux runtime."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment for accurate file permission checks."
+    return
+  fi
+
+  if ! command_exists stat || ! command_exists ls; then
+    print_result "INFO" "The stat or ls command is not available."
+    print_recommendation "Run this script in a Linux environment to inspect sensitive file permissions."
+    return
+  fi
 
   for important_file in /etc/passwd /etc/shadow /etc/sudoers /etc/ssh/sshd_config; do
     if [[ ! -e "$important_file" ]]; then
@@ -201,6 +284,18 @@ check_world_writable_files() {
   local candidate_dir
   local world_writable_files
 
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping world-writable file checks outside a Linux runtime."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment to search Linux filesystem paths."
+    return
+  fi
+
+  if ! command_exists find; then
+    print_result "INFO" "The find command is not available."
+    print_recommendation "Run this script in a Linux environment to search for world-writable files."
+    return
+  fi
+
   for candidate_dir in /tmp /var/tmp /home; do
     if [[ -d "$candidate_dir" ]]; then
       check_dirs+=("$candidate_dir")
@@ -229,6 +324,12 @@ check_open_ports() {
 
   local open_ports
   local exposed_ports
+
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping Linux open-port checks outside a Linux runtime."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment for accurate socket checks."
+    return
+  fi
 
   if command_exists ss; then
     open_ports=$(ss -tuln)
@@ -261,6 +362,12 @@ check_running_services() {
   local running_services
   local service_count
 
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping Linux service checks outside a Linux runtime."
+    print_recommendation "Run this script in a systemd-based Linux environment to list running services."
+    return
+  fi
+
   if ! command_exists systemctl; then
     print_result "INFO" "systemctl is not available on this system."
     print_recommendation "Use the service manager for this distribution to review running services."
@@ -283,6 +390,12 @@ check_failed_ssh_logins() {
   print_section "Failed SSH Login Attempts"
 
   local failed_logins=""
+
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping SSH authentication log checks outside a Linux runtime."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment to review Linux authentication logs."
+    return
+  fi
 
   if [[ -r /var/log/auth.log ]]; then
     failed_logins=$(grep -i "Failed password" /var/log/auth.log | tail -n 10)

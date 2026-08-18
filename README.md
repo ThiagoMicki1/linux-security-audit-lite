@@ -2,7 +2,7 @@
 
 A beginner-friendly Bash script that performs a read-only Linux security audit and prints a clean terminal report with findings, evidence, warnings, and recommendations.
 
-This project was built to practice Linux fundamentals, defensive security thinking, and security reporting. It is designed for a local lab system, WSL environment, or Linux virtual machine.
+This project was built to practice Linux fundamentals, defensive security thinking, and security reporting. It is designed for WSL, Ubuntu, Debian, Kali, or another Linux environment.
 
 ## Overview
 
@@ -56,10 +56,12 @@ This project uses Bash and standard Linux command-line utilities:
 
 ## Installation
 
+Use this project in WSL, Ubuntu, Debian, Kali, or another Linux environment. Git Bash on Windows is not recommended because some Linux audit commands may be missing or behave differently.
+
 Clone the repository:
 
 ```bash
-git clone https://github.com/your-username/linux-security-audit-lite.git
+git clone https://github.com/ThiagoMicki1/linux-security-audit-lite.git
 cd linux-security-audit-lite
 ```
 
@@ -70,6 +72,8 @@ chmod +x audit.sh
 ```
 
 No external packages are required for the basic checks. Some systems may need `iproute2` for `ss`, `net-tools` for `netstat`, or `systemd` for `systemctl` and `journalctl`.
+
+If a command is missing, the script reports that limitation and continues with the remaining checks.
 
 ## Usage
 
@@ -99,6 +103,8 @@ bash -n audit.sh
 
 ## Sample Output
 
+See the sanitized sample report in [`reports/sample-audit-output.txt`](reports/sample-audit-output.txt).
+
 ```text
 ============================================================
  Linux Security Audit Lite
@@ -111,6 +117,7 @@ Mode: read-only audit
   Current user:      root
   Hostname:          ubuntu-lab
   OS version:        Ubuntu 26.04 LTS
+  Environment:       Linux
   Kernel version:    6.6.87.2-microsoft-standard-WSL2
   Uptime:            up 12 minutes
   [INFO] System context collected for this audit report.
@@ -240,7 +247,7 @@ It is not intended for:
 - Add SUID/SGID file checks
 - Add a simple scoring system
 - Add automated tests with `shellcheck` and a lightweight test script
-- Add screenshots and a sanitized sample report
+- Add screenshots showing the script running in a Linux lab
 
 ## Disclaimer
 

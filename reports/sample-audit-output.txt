@@ -1,0 +1,65 @@
+============================================================
+ Linux Security Audit Lite
+ Beginner local security review
+============================================================
+Generated: 2026-08-18 12:30:00 EDT
+Mode: read-only audit
+
+== System Information ==
+  Current user:      audit_user
+  Hostname:          ubuntu-lab
+  OS version:        Ubuntu 24.04 LTS
+  Environment:       Linux
+  Kernel version:    6.8.0-xx-generic
+  Uptime:            up 42 minutes
+  [INFO] System context collected for this audit report.
+
+== Logged-In Users ==
+  [OK]   No active login sessions were reported by who.
+         Recommendation: On WSL this can be normal. On a server, confirm session logging is working.
+
+== Sudo/Admin Users ==
+  [WARN] Admin-capable users found in the sudo group.
+         Evidence: audit_user
+         Recommendation: Verify each listed user still needs administrator privileges.
+
+== Important File Permissions ==
+  [OK]   /etc/passwd has restricted write permissions.
+         Evidence: mode=644 owner=root group=root
+  [OK]   /etc/shadow has restricted write permissions.
+         Evidence: mode=640 owner=root group=shadow
+  [OK]   /etc/sudoers has restricted write permissions.
+         Evidence: mode=440 owner=root group=root
+  [INFO] /etc/ssh/sshd_config was not found.
+         Recommendation: If the related service is not installed, this may be expected.
+
+== World-Writable Files ==
+  [OK]   No world-writable files were found in /tmp, /var/tmp, or /home.
+
+== Open Ports ==
+  [INFO] Listening TCP/UDP ports were found.
+         Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+         tcp   LISTEN 0      4096   127.0.0.53:53      0.0.0.0:*
+         Recommendation: Confirm each listening port belongs to an expected service. Remove or firewall services you do not need.
+
+== Running Services ==
+  [INFO] 5 running systemd service(s) found.
+         cron.service                loaded active running Regular background program processing daemon
+         rsyslog.service             loaded active running System Logging Service
+         systemd-journald.service    loaded active running Journal Service
+         systemd-resolved.service    loaded active running Network Name Resolution
+         unattended-upgrades.service loaded active running Unattended Upgrades Shutdown
+         Recommendation: Review running services and disable anything unnecessary for this system's purpose.
+
+== Failed SSH Login Attempts ==
+  [OK]   No failed SSH password attempts were found in readable logs.
+         Recommendation: If SSH is enabled, keep reviewing authentication logs regularly.
+
+== Audit Summary ==
+  OK results:        6
+  Warnings:          1
+  High risk:         0
+  Info items:        4
+  [WARN] Warnings were found. Review the recommendations above.
+
+Audit complete.

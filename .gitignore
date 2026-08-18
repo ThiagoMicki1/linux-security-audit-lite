@@ -1,6 +1,7 @@
 # Generated audit reports may contain hostnames, usernames, ports, and logs.
 reports/*
 !reports/.gitkeep
+!reports/sample-audit-output.txt
 
 # OS/editor noise
 .DS_Store
