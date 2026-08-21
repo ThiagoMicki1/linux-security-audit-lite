@@ -116,7 +116,7 @@ Mode: read-only audit
 == System Information ==
   Current user:      root
   Hostname:          ubuntu-lab
-  OS version:        Ubuntu 26.04 LTS
+  OS version:        Ubuntu 24.04 LTS
   Environment:       Linux
   Kernel version:    6.6.87.2-microsoft-standard-WSL2
   Uptime:            up 12 minutes
@@ -234,6 +234,12 @@ It is not intended for:
 - Password cracking
 - Malware detection
 - Production compliance certification
+
+## What I Struggled With
+
+The main tradeoff was making the script useful without letting it become a risky "fix everything" tool. I kept it read-only because, at this stage, I want to show evidence collection and security reasoning before automated remediation.
+
+See [docs/decisions.md](docs/decisions.md) for a few project choices I made while keeping the script simple.
 
 ## Future Improvements
 
