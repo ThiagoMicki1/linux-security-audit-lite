@@ -23,6 +23,9 @@ Mode: read-only audit
          Evidence: audit_user
          Recommendation: Verify each listed user still needs administrator privileges.
 
+== UID 0 Accounts ==
+  [OK]   No UID 0 accounts besides root were found.
+
 == Important File Permissions ==
   [OK]   /etc/passwd has restricted write permissions.
          Evidence: mode=644 owner=root group=root
@@ -56,7 +59,7 @@ Mode: read-only audit
          Recommendation: If SSH is enabled, keep reviewing authentication logs regularly.
 
 == Audit Summary ==
-  OK results:        6
+  OK results:        7
   Warnings:          1
   High risk:         0
   Info items:        4

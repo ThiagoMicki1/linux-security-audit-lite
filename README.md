@@ -12,6 +12,7 @@ Linux Security Audit Lite collects basic system information and checks common ar
 - What system is being audited
 - Which users have administrative access
 - Whether important system files have risky permissions
+- Whether any non-root accounts have UID `0`
 - Whether world-writable files exist in common directories
 - Which ports are listening
 - Which services are running
@@ -45,6 +46,7 @@ This project uses Bash and standard Linux command-line utilities:
 | `uptime` | Shows how long the system has been running |
 | `who` | Lists active login sessions |
 | `getent` | Reads system user/group databases |
+| `awk` | Checks local account fields such as UID values |
 | `stat` | Checks file ownership and permissions |
 | `ls` | Displays file permission evidence |
 | `find` | Searches for world-writable files |
@@ -165,6 +167,10 @@ The script checks common admin groups such as `sudo` and `wheel`.
 
 Why it matters: users with administrative privileges can make system-wide changes. Reviewing privileged accounts is a basic access-control practice.
 
+The script also checks for UID `0` accounts besides `root`.
+
+Why it matters: UID `0` accounts have root-equivalent privileges. Any extra UID `0` account should be investigated because it can bypass normal user separation.
+
 ### File Permission Analysis
 
 The script checks ownership and permissions for sensitive files such as:
@@ -249,7 +255,6 @@ See [docs/decisions.md](docs/decisions.md) for a few project choices I made whil
 - Add SSH configuration checks for root login and password authentication
 - Add firewall checks for `ufw` or `firewalld`
 - Add package update checks for Debian/Ubuntu systems
-- Add user account checks for UID `0` accounts besides root
 - Add SUID/SGID file checks
 - Add a simple scoring system
 - Add automated tests with `shellcheck` and a lightweight test script

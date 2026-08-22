@@ -221,6 +221,34 @@ check_sudo_users() {
   fi
 }
 
+check_uid_zero_accounts() {
+  print_section "UID 0 Accounts"
+
+  local uid_zero_accounts
+
+  if ! is_linux_environment; then
+    print_result "INFO" "Skipping UID 0 account checks outside a Linux runtime."
+    print_recommendation "Run this script in WSL, Ubuntu, Debian, or another Linux environment for local account checks."
+    return
+  fi
+
+  if [[ ! -r /etc/passwd ]]; then
+    print_result "INFO" "/etc/passwd is not readable."
+    print_recommendation "Run with appropriate permissions to review local user accounts."
+    return
+  fi
+
+  uid_zero_accounts=$(awk -F: '$3 == 0 && $1 != "root" {print $1 " (UID 0)"}' /etc/passwd)
+
+  if [[ -z "$uid_zero_accounts" ]]; then
+    print_result "OK" "No UID 0 accounts besides root were found."
+  else
+    print_result "HIGH" "Additional UID 0 accounts were found."
+    print_command_output "$uid_zero_accounts"
+    print_recommendation "Investigate any non-root UID 0 account. UID 0 has root-equivalent privileges."
+  fi
+}
+
 check_file_permissions() {
   print_section "Important File Permissions"
 
@@ -436,6 +464,7 @@ print_banner
 check_system_information
 check_logged_in_users
 check_sudo_users
+check_uid_zero_accounts
 check_file_permissions
 check_world_writable_files
 check_open_ports
