@@ -3,6 +3,12 @@ reports/*
 !reports/.gitkeep
 !reports/sample-audit-output.txt
 
+# Local secrets and keys
+.env
+*.env
+*.pem
+*.key
+
 # OS/editor noise
 .DS_Store
 Thumbs.db
